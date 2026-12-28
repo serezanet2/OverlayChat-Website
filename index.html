@@ -175,7 +175,7 @@
       <nav>
         <button id="nav-home" class="tab active" onclick="openPage('home')">Главная</button>
         <button id="nav-dl" class="tab" onclick="openPage('dl')">Скачать</button>
-        <a class="tab" href="https://github.com" target="_blank">GitHub</a>
+        <a class="tab" href="https://github.com/serezanet2/OverlayChat" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </header>
 
@@ -225,11 +225,14 @@
     </main>
 
     <footer>
-      Лицензия GPL-3.0 • <a href="https://github.com" target="_blank">serezanet2/OverlayChat</a>
+      Лицензия GPL-3.0 • <a href="https://github.com/serezanet2/OverlayChat" target="_blank" rel="noopener noreferrer">serezanet2/OverlayChat</a>
     </footer>
   </div>
 
   <script>
+    const REPO = 'serezanet2/OverlayChat';
+    const REPO_URL = `https://github.com/${REPO}`;
+    const API_URL = `https://api.github.com/repos/${REPO}/releases`;
     let releases = [];
 
     function openPage(name) {
@@ -247,13 +250,19 @@
       return 'Windows';
     }
 
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
     function renderFiles() {
       const idx = document.getElementById('ver-select').value;
       const rel = releases[idx];
       const box = document.getElementById('files-list');
 
       if (!rel || !rel.assets || rel.assets.length === 0) {
-        box.innerHTML = 'В этой версии нет прикреплённых файлов.';
+        box.textContent = 'В этой версии нет прикреплённых файлов.';
         return;
       }
 
@@ -263,10 +272,10 @@
         return `
           <div class="file-item">
             <div class="file-info">
-              <div><b>${os}</b> — ${file.name}</div>
-              <div class="file-meta">${mb} МБ • Скачиваний: ${file.download_count}</div>
+              <div><b>${escapeHtml(os)}</b> — ${escapeHtml(file.name)}</div>
+              <div class="file-meta">${mb} МБ • Скачиваний: ${Number(file.download_count)}</div>
             </div>
-            <a class="btn btn-sm" href="${file.browser_download_url}">Скачать</a>
+            <a class="btn btn-sm" href="${escapeHtml(file.browser_download_url)}">Скачать</a>
           </div>
         `;
       }).join('');
@@ -277,8 +286,11 @@
       const box = document.getElementById('files-list');
 
       try {
-        const res = await fetch('https://github.com');
-        releases = await res.json();
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const data = await res.json();
+        releases = Array.isArray(data) ? data : [];
 
         if (!releases.length) {
           select.innerHTML = '<option>Нет релизов</option>';
@@ -287,13 +299,13 @@
         }
 
         select.innerHTML = releases.map((r, i) =>
-          `<option value="${i}">${r.tag_name}${i === 0 ? ' (последняя)' : ''}</option>`
+          `<option value="${i}">${escapeHtml(r.tag_name)}${i === 0 ? ' (последняя)' : ''}</option>`
         ).join('');
 
         renderFiles();
       } catch (e) {
         select.innerHTML = '<option>Ошибка</option>';
-        box.innerHTML = 'Не удалось загрузить релизы. <a href="https://github.com" style="color: var(--accent);">Открыть на GitHub</a>';
+        box.innerHTML = `Не удалось загрузить релизы. <a href="${REPO_URL}/releases" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Открыть на GitHub</a>`;
       }
     }
 
