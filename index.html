@@ -6,254 +6,2893 @@
   <title>OverlayChat</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #181b24;
-      --border: #2a2f3d;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg-950: #09090e;
+      --bg-925: #0c0c14;
+      --bg-900: #11111b;
+      --bg-800: #181825;
+      --bg-700: #1e1e2e;
+      --bg-600: #313244;
+      --bg-inner: #16161f;
+      --bg-row: #1c1c26;
+      --text: #ffffff;
+      --text-soft: #cdd6f4;
+      --text-muted: #a6adc8;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --accent: #cba6f7;
+      --page-travel: 36px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: var(--bg-950);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 0 20px;
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .accent-text {
+      color: var(--accent);
+      transition: color 2s linear;
+    }
+
+    .accent-border {
+      border-color: var(--accent);
+      transition: border-color 2s linear;
+    }
+
+    /* --- Анимации сайта (freesmlauncher.org) --- */
+    .slide-fade {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.35s cubic-bezier(0, 0.65, 0.35, 1), transform 0.35s cubic-bezier(0, 0.65, 0.35, 1);
+    }
+
+    .slide-fade.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pager {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .pager.backwards {
+      --page-travel: -36px;
+    }
+
+    .page {
+      display: none;
       width: 100%;
     }
 
-    header {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .page.active {
+      display: block;
     }
 
-    .logo {
-      font-weight: 700;
-      font-size: 1.2rem;
-      cursor: pointer;
+    .page.pager-enter {
+      animation: pager-enter 0.32s cubic-bezier(0.2, 0, 0, 1), pager-fade 0.18s linear 70ms backwards;
     }
 
-    nav { display: flex; gap: 8px; }
-
-    .tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.95rem;
-      text-decoration: none;
+    .page.pager-leave {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      animation: pager-leave 0.22s cubic-bezier(0.4, 0, 0.8, 1), pager-fade 0.11s linear reverse forwards;
     }
 
-    .tab:hover { color: var(--text); }
-    .tab.active {
-      color: #fff;
-      background: var(--card);
-      border-color: var(--border);
+    @keyframes pager-enter {
+      0% { transform: translateX(var(--page-travel)); }
     }
 
-    main { flex: 1; padding: 48px 0; }
-    .page { display: none; }
-    .page.active { display: block; }
-
-    .hero { text-align: center; padding: 24px 0 40px; }
-    .hero h1 { font-size: 2.3rem; margin-bottom: 14px; }
-    .hero p { color: var(--muted); font-size: 1.1rem; max-width: 560px; margin: 0 auto 28px; }
-
-    .btn {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      padding: 12px 24px;
-      border-radius: 9px;
-      text-decoration: none;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      font-size: 1rem;
+    @keyframes pager-leave {
+      to { transform: translateX(calc(var(--page-travel) * -1)); }
     }
 
-    .btn:hover { background: var(--accent-hover); }
-
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      margin-top: 24px;
+    @keyframes pager-fade {
+      0% { opacity: 0; }
+      to { opacity: 1; }
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
+    @media (prefers-reduced-motion: reduce) {
+      .page.pager-enter,
+      .page.pager-leave,
+      .slide-fade {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
     }
 
-    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
-    .card p { color: var(--muted); font-size: 0.9rem; }
-
-    /* Страница скачивания */
-    .dl-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px;
-      max-width: 540px;
+    /* Шапка */
+    .header-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      max-width: 1280px;
+      width: 100%;
+      height: 80px;
       margin: 0 auto;
+      padding: 0 16px;
     }
 
-    .dl-row {
+    .header-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-925);
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      padding: 0 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--bg-800);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      transition: color 2s linear;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
       gap: 12px;
     }
 
-    select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      position: relative;
+      padding: 8px;
+      font-weight: 600;
       font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .nav-link::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 8px;
+      height: 2px;
+      width: 0;
+      background-color: var(--accent);
+      transition: background-color 2s linear, width 0.3s ease-in-out;
+    }
+
+    .nav-link:hover::before,
+    .nav-link.active::before {
+      width: calc(100% - 16px);
+    }
+
+    .header-divider {
+      width: 2px;
+      height: 32px;
+      background-color: var(--accent);
+      transition: background-color 2s linear;
+    }
+
+    .circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: var(--bg-800);
+      display: grid;
+      place-items: center;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .circle-btn:hover {
+      background: var(--bg-600);
+    }
+
+    /* Основной контейнер */
+    .main-inner {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .content-col {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 16px 0;
+    }
+
+    /* Hero */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5.2vw, 3.9rem);
+      font-weight: 700;
+      line-height: 1.08;
+      color: var(--text);
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: var(--gray-400);
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #000000;
+      background-color: var(--accent);
+      transition: background-color 2s linear, opacity 0.15s ease-in-out;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.72;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* --- Симулятор Рабочего Стола --- */
+    .desktop-frame {
+      margin-top: 28px;
+      border-radius: 10px;
+      border: 1px solid #1e1e2e;
+      overflow: hidden;
+      background: #0d0e16;
+      filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.5));
+      text-align: left;
+      user-select: none;
+    }
+
+    .desktop-screen {
+      position: relative;
+      height: 440px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 70% 25%, rgba(49, 50, 68, 0.35), transparent 60%),
+        linear-gradient(165deg, #10121c 0%, #0b0c12 58%, #09090e 100%);
+    }
+
+    /* Ярлыки на рабочем столе */
+    .desktop-icons {
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .desk-icon {
+      width: 72px;
+      padding: 7px 4px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      color: #e4e4e7;
+      font-size: 11px;
+      line-height: 1.2;
+      transition: background-color 0.12s ease;
+    }
+
+    .desk-icon:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .desk-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-800);
+      border: 1px solid #2a2b3d;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Окно Roblox на рабочем столе */
+    .roblox-win {
+      position: absolute;
+      top: 16px;
+      left: 96px;
+      width: min(690px, calc(100% - 114px));
+      height: 382px;
+      background: #0c0c13;
+      border: 1px solid #2a2c3c;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.15s ease;
+    }
+
+    .roblox-win.focused {
+      border-color: #3f4259;
+    }
+
+    .roblox-win.minimized,
+    .roblox-win.closed {
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      pointer-events: none;
+    }
+
+    .roblox-win.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      border-top: 0;
+    }
+
+    .roblox-titlebar {
+      height: 32px;
+      background: var(--bg-900);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 10px;
+      border-bottom: 1px solid #181822;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+
+    .roblox-titlebar:active {
+      cursor: grabbing;
+    }
+
+    .roblox-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+
+    .roblox-win:not(.focused) .roblox-title-left {
+      opacity: 0.6;
+    }
+
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .win-btn {
+      width: 24px;
+      height: 22px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .win-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .win-btn.close:hover {
+      background: #e81123;
+      color: #fff;
+    }
+
+    /* Внутри окна Roblox */
+    .roblox-client {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #0d0f17;
+      background-image:
+        linear-gradient(to bottom, rgba(17, 17, 27, 0.35), rgba(9, 9, 14, 0.88)),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .roblox-topbar-ghost {
+      position: absolute;
+      top: 13px;
+      left: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      background: rgba(28, 30, 36, 0.55);
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
+
+    /* Оверлей (появляется когда Roblox в фокусе и чат включён) */
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .overlay-layer.hidden-by-focus {
+      opacity: 0;
+    }
+
+    .overlay-layer.hidden-by-focus * {
+      pointer-events: none !important;
+    }
+
+    /* ChatIconBtn (42x42, QPainter) */
+    .ov-chat-icon-btn {
+      position: absolute;
+      top: 13px;
+      left: 120px;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      display: block;
+      pointer-events: auto;
+      z-index: 20;
+      transition: left 0.18s ease, transform 0.12s ease;
+    }
+
+    .ov-chat-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .ov-chat-icon-btn svg {
+      width: 42px;
+      height: 42px;
+      display: block;
+    }
+
+    .ov-chat-icon-btn .btn-bg {
+      fill: rgba(28, 30, 36, 0.92);
+      transition: fill 0.12s ease;
+    }
+
+    .ov-chat-icon-btn:hover .btn-bg {
+      fill: rgba(52, 55, 64, 0.94);
+    }
+
+    /* ChatWin */
+    .ov-chat-win {
+      position: absolute;
+      top: 62px;
+      left: 8px;
+      width: min(475px, calc(100% - 16px));
+      height: 244px;
+      pointer-events: auto;
+      z-index: 15;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .ov-chat-win.closed {
+      display: none;
+    }
+
+    .ov-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 18, 22, 0.84);
+      border-radius: 10px;
+      pointer-events: none;
+      transition: opacity 800ms cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .ov-box {
+      position: relative;
+      height: 206px;
+      padding: 8px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.42;
+      color: #ffffff;
+      user-select: text;
+      scrollbar-width: none;
+      transition: opacity 1000ms cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .ov-box::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ov-msg {
+      margin-bottom: 4px;
+      word-break: break-word;
+      animation: msgIn 0.16s ease-out;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ov-msg a {
+      color: #4cc2ff;
+      text-decoration: none;
+    }
+
+    .ov-msg a:hover {
+      text-decoration: underline;
+    }
+
+    .ov-msg-sys {
+      color: #8a8f98;
+      font-style: italic;
+    }
+
+    .ov-inp {
+      position: relative;
+      width: 100%;
+      height: 38px;
+      background: rgba(28, 30, 36, 0.92);
+      color: #ffffff;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      padding: 0 12px;
+      font-size: 13px;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      transition: opacity 800ms cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .ov-inp::placeholder {
+      color: #9ca3af;
+    }
+
+    .ov-chat-win.instant .ov-backdrop,
+    .ov-chat-win.instant .ov-inp,
+    .ov-chat-win.instant .ov-box {
+      transition: none !important;
+    }
+
+    .ov-chat-win.faded-input .ov-backdrop,
+    .ov-chat-win.faded-input .ov-inp {
+      opacity: 0;
+    }
+
+    .ov-chat-win.faded-msgs .ov-box {
+      opacity: 0;
+    }
+
+    /* CommandPopup: плавное появление (140ms OutCubic + slide 8px) и плавный скейл строк (20px <-> 28px) */
+    .ov-cmd-popup {
+      position: absolute;
+      top: 312px;
+      left: 8px;
+      width: min(475px, calc(100% - 16px));
+      background: rgba(30, 32, 38, 0.98);
+      border: 1px solid #3a3d46;
+      border-radius: 10px;
+      padding: 4px;
+      z-index: 25;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(8px);
+      transition:
+        opacity 140ms cubic-bezier(0.33, 1, 0.68, 1),
+        transform 140ms cubic-bezier(0.33, 1, 0.68, 1),
+        visibility 140ms linear;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .ov-cmd-popup.prefer-top {
+      transform: translateY(-8px);
+    }
+
+    .ov-cmd-popup.visible {
+      pointer-events: auto;
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ov-cmd-row {
+      height: 20px;
+      padding: 0 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      transition:
+        height 160ms cubic-bezier(0.25, 0.75, 0.25, 0.75),
+        font-size 160ms cubic-bezier(0.25, 0.75, 0.25, 0.75),
+        background-color 120ms ease;
+    }
+
+    .ov-cmd-row:hover {
+      background: rgba(1, 162, 255, 0.16);
+    }
+
+    .ov-cmd-row.selected {
+      height: 28px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(1, 162, 255, 0.27);
+    }
+
+    /* Панель задач Windows + системный трей */
+    .taskbar {
+      position: relative;
+      height: 42px;
+      background: rgba(14, 15, 23, 0.96);
+      border-top: 1px solid #222334;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      z-index: 30;
+    }
+
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tb-start {
+      width: 32px;
+      height: 32px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      color: #89b4fa;
+      transition: background-color 0.12s ease;
+    }
+
+    .tb-start:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tb-app {
+      position: relative;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.04);
+      transition: background-color 0.12s ease;
+    }
+
+    .tb-app:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tb-app.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .tb-app::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--accent);
+      opacity: 0.45;
+      transition: width 0.15s ease, opacity 0.15s ease;
+    }
+
+    .tb-app.active::after {
+      width: 22px;
+      opacity: 1;
+    }
+
+    .tb-app.hidden-app {
+      display: none;
+    }
+
+    .tb-hint {
+      font-size: 11.5px;
+      color: var(--gray-400);
+      margin-left: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tray-area {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tray-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #171722;
+    }
+
+    .tray-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .tray-dot.live { background: #a6e3a1; }
+    .tray-dot.err { background: #f38ba8; }
+
+    .tray-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      transition: background-color 0.12s ease, opacity 0.15s ease;
+    }
+
+    .tray-icon-btn:hover,
+    .tray-icon-btn.menu-open {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .tray-icon-btn.stopped {
+      display: none;
+    }
+
+    .tray-clock {
+      text-align: right;
+      font-size: 11px;
+      line-height: 1.18;
+      color: var(--text-soft);
+      padding: 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Контекстное меню трея (QMenu из overlay.py) */
+    .tray-menu {
+      position: absolute;
+      right: 10px;
+      bottom: 48px;
+      min-width: 225px;
+      background: rgba(22, 22, 32, 0.98);
+      border: 1px solid #2e3042;
+      border-radius: 8px;
+      padding: 4px;
+      z-index: 60;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px) scale(0.98);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s linear;
+    }
+
+    .tray-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .tray-item {
+      position: relative;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .tray-item:hover {
+      background: #252638;
+      color: #fff;
+    }
+
+    .tray-sep {
+      height: 1px;
+      background: #262738;
+      margin: 4px 6px;
+    }
+
+    .tray-sub-trigger {
+      position: relative;
+    }
+
+    .tray-submenu {
+      position: absolute;
+      right: calc(100% + 4px);
+      top: -4px;
+      min-width: 130px;
+      background: rgba(22, 22, 32, 0.98);
+      border: 1px solid #2e3042;
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s linear;
+    }
+
+    .tray-sub-trigger:hover > .tray-submenu,
+    .tray-sub-trigger.sub-open > .tray-submenu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    /* Диалоги поверх рабочего стола (SettingsDialog & HelpDialog) */
+    .ov-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s linear;
+    }
+
+    .ov-modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .ov-modal-win {
+      width: 100%;
+      max-width: 450px;
+      background: var(--bg-900);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #252638;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      transform: scale(0.95);
+      transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .ov-modal-backdrop.open .ov-modal-win {
+      transform: scale(1);
+    }
+
+    .ov-dlg-bar {
+      height: 30px;
+      background: var(--bg-900);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 12px;
+      font-size: 12.5px;
+      color: #fff;
+      border-bottom: 1px solid #181822;
+    }
+
+    .ov-dlg-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .ov-form-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ov-form-input,
+    .ov-form-select {
+      width: 100%;
+      background: var(--bg-inner);
+      color: var(--text);
+      border: 1px solid var(--bg-600);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .ov-form-input:focus,
+    .ov-form-select:focus {
+      border-color: var(--accent);
+    }
+
+    .ov-color-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ov-color-picker {
+      width: 34px;
+      height: 30px;
+      border: 1px solid var(--bg-600);
+      border-radius: 6px;
+      background: var(--bg-inner);
+      padding: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ov-help-link {
+      font-size: 12.5px;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      width: fit-content;
+      transition: opacity 0.15s ease;
+    }
+
+    .ov-help-link:hover {
+      opacity: 0.78;
+    }
+
+    .ov-help-text {
+      background: var(--bg-inner);
+      border: 1px solid var(--bg-700);
+      border-radius: 6px;
+      padding: 10px 12px;
+      height: 245px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-soft);
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    .ov-dlg-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .ov-dlg-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #1e1c2a;
+      color: var(--text-soft);
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ov-dlg-btn:hover {
+      background: #2e283e;
+    }
+
+    .ov-dlg-btn.primary {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+    }
+
+    .ov-dlg-btn.primary:hover {
+      opacity: 0.78;
+    }
+
+    /* Чередующиеся блоки возможностей */
+    .features-stack {
+      max-width: 960px;
+      margin: 56px auto 32px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .feature-row {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .feature-row.reverse {
+      flex-direction: row-reverse;
+    }
+
+    .feature-widget {
+      flex: 1;
+      width: 100%;
+      background: var(--bg-900);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .feature-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-text h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .feature-text p {
+      font-size: 1.05rem;
+      color: var(--gray-300);
+    }
+
+    .widget-box {
+      background: var(--bg-inner);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.875rem;
+      color: var(--text-soft);
+    }
+
+    .widget-bar {
+      height: 5px;
+      width: 100%;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      transition: background-color 2s linear;
+    }
+
+    .widget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #26262f;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--text-muted);
+    }
+
+    .widget-table-head {
+      display: flex;
+      justify-content: space-between;
+      background: var(--bg-row);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .widget-table-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+    }
+
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .kbd {
+      background: #26262f;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-family: ui-monospace, monospace;
+      color: var(--text);
+      font-size: 0.85em;
+    }
+
+    /* Раздел 2: Скачать */
+    .dl-card {
+      max-width: 720px;
+      margin: 28px auto 48px;
+      background: var(--bg-900);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .dl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--bg-700);
+    }
+
+    .dl-top h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
+    .ver-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    select.ver-select {
+      background: var(--bg-800);
+      color: var(--text-soft);
+      border: 1px solid var(--bg-600);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      outline: none;
     }
 
     .file-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
+      background: var(--bg-inner);
+      border-radius: 6px;
       padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
       gap: 12px;
+      margin-top: 10px;
+      transition: background-color 0.15s ease;
     }
 
-    .file-info { font-size: 0.9rem; }
-    .file-meta { color: var(--muted); font-size: 0.8rem; }
+    .file-item:hover {
+      background: var(--bg-800);
+    }
 
-    .btn-sm {
-      padding: 8px 16px;
-      font-size: 0.9rem;
+    .file-info {
+      min-width: 0;
+    }
+
+    .file-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .file-meta {
+      font-size: 0.82rem;
+      color: var(--gray-400);
+      margin-top: 2px;
+    }
+
+    .btn-dl-sm {
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 6px;
+      color: #000000;
+      background-color: var(--accent);
       white-space: nowrap;
+      transition: background-color 2s linear, opacity 0.15s ease;
     }
 
+    .btn-dl-sm:hover {
+      opacity: 0.72;
+    }
+
+    .dl-footer-note {
+      margin-top: 16px;
+      font-size: 0.88rem;
+      color: var(--gray-400);
+    }
+
+    .dl-footer-note a {
+      color: var(--text-soft);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Подвал */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 20px 0;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
+      background: var(--bg-925);
+      margin-top: 40px;
+      padding: 32px 16px;
     }
 
-    footer a { color: var(--accent); text-decoration: none; }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-left p {
+      color: var(--gray-400);
+      font-size: 0.9rem;
+    }
+
+    .footer-cols {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 8px;
+    }
+
+    .footer-col-title {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .footer-col a,
+    .footer-col button {
+      text-align: left;
+      color: var(--gray-400);
+      font-size: 0.9rem;
+      text-underline-offset: 5px;
+    }
+
+    .footer-col a:hover,
+    .footer-col button:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .feature-row,
+      .feature-row.reverse {
+        flex-direction: column-reverse;
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .roblox-win {
+        left: 8px;
+        top: 8px;
+        width: calc(100% - 16px);
+        height: calc(100% - 16px);
+      }
+
+      .desktop-icons,
+      .tb-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .header-divider,
+      .hide-mobile {
+        display: none;
+      }
+
+      .ov-form-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .file-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-dl-sm {
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <header>
-      <div class="logo" onclick="openPage('home')">OverlayChat</div>
-      <nav>
-        <button id="nav-home" class="tab active" onclick="openPage('home')">Главная</button>
-        <button id="nav-dl" class="tab" onclick="openPage('dl')">Скачать</button>
-        <a class="tab" href="https://github.com/serezanet2/OverlayChat" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
-    </header>
-
-    <main>
-      <!-- Главная -->
-      <div id="page-home" class="page active">
-        <div class="hero">
-          <h1>Оверлей-чат для Roblox</h1>
-          <p>Лёгкий чат поверх окна игры с шифрованием сообщений, плавным скрытием и работой через Supabase Realtime.</p>
-          <button class="btn" onclick="openPage('dl')">Скачать</button>
+  <header class="header-wrap">
+    <div class="header-bar">
+      <div class="brand" onclick="openPage('home')">
+        <div class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
         </div>
-
-        <div class="features">
-          <div class="card">
-            <h3>Привязка к окну</h3>
-            <p>Следует за окном Roblox и подстраивается под его размер и масштаб.</p>
-          </div>
-          <div class="card">
-            <h3>Быстрый вызов по /</h3>
-            <p>Открытие чата прямо из игры по клавише <b>/</b> и автоскрытие при бездействии.</p>
-          </div>
-          <div class="card">
-            <h3>Шифрование</h3>
-            <p>Сообщения шифруются ключом на основе ваших URL и KEY из Supabase.</p>
-          </div>
-        </div>
+        <span>OverlayChat</span>
       </div>
 
-      <!-- Страница установок -->
-      <div id="page-dl" class="page">
-        <div class="dl-box">
-          <div class="dl-row">
-            <h2>Загрузка</h2>
-            <div>
-              <label for="ver-select" style="color: var(--muted); font-size: 0.9rem;">Версия: </label>
-              <select id="ver-select" onchange="renderFiles()">
+      <div class="header-right">
+        <nav>
+          <button id="nav-home" class="nav-link active" onclick="openPage('home')">Главная</button>
+          <button id="nav-dl" class="nav-link" onclick="openPage('dl')">Скачать</button>
+        </nav>
+
+        <div class="header-divider"></div>
+
+        <a href="https://github.com/serezanet2/OverlayChat" target="_blank" rel="noopener noreferrer" class="circle-btn hide-mobile" title="GitHub" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/>
+          </svg>
+        </a>
+
+        <button class="circle-btn" onclick="toggleAccentCycle()" title="Переключить анимацию цвета" aria-label="Переключить анимацию цвета">
+          <svg class="accent-text" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22a1 1 0 0 1 0-20a10 9 0 0 1 10 9a5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/>
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="pager" class="pager">
+    <!-- Раздел 1: Главная -->
+    <div id="page-home" class="page active">
+      <div class="main-inner">
+        <div class="content-col">
+          <section class="hero slide-fade">
+            <h1>Оверлей-чат для Roblox <span class="accent-text">(^_^)</span></h1>
+            <p>Лёгкий чат поверх окна игры с шифрованием сообщений, плавным скрытием и работой через Supabase Realtime.</p>
+            <div class="hero-buttons">
+              <button class="btn-primary" onclick="openPage('dl')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <path d="m7 10 5 5 5-5"/>
+                </svg>
+                Скачать
+              </button>
+              <a class="btn-ghost" href="https://github.com/serezanet2/OverlayChat" target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            </div>
+
+            <!-- Симулятор рабочего стола: Roblox + OverlayChat + Трей -->
+            <div class="desktop-frame slide-fade">
+              <div class="desktop-screen" id="desktop-screen">
+                <!-- Ярлыки рабочего стола -->
+                <div class="desktop-icons">
+                  <button class="desk-icon" type="button" onclick="openOrFocusRoblox()">
+                    <div class="desk-icon-box">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="#e4e4e7">
+                        <path d="M5.164 0L.16 18.928L18.836 24L23.84 5.072L5.164 0Zm8.618 14.371l-4.294-1.135l1.135-4.294l4.294 1.135l-1.135 4.294Z"/>
+                      </svg>
+                    </div>
+                    <span>Roblox</span>
+                  </button>
+
+                  <button class="desk-icon" type="button" onclick="launchOverlayFromDesktop()">
+                    <div class="desk-icon-box" style="color: var(--accent);">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                    </div>
+                    <span>OverlayChat</span>
+                  </button>
+                </div>
+
+                <!-- Окно Roblox на рабочем столе -->
+                <div id="roblox-win" class="roblox-win focused">
+                  <div class="roblox-titlebar" id="roblox-titlebar">
+                    <div class="roblox-title-left">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5.164 0L.16 18.928L18.836 24L23.84 5.072L5.164 0Zm8.618 14.371l-4.294-1.135l1.135-4.294l4.294 1.135l-1.135 4.294Z"/>
+                      </svg>
+                      <span>Roblox</span>
+                    </div>
+                    <div class="win-controls">
+                      <button class="win-btn" type="button" onclick="minimizeRoblox(event)" title="Свернуть">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      </button>
+                      <button class="win-btn" type="button" onclick="toggleMaximizeRoblox(event)" title="Развернуть">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+                      </button>
+                      <button class="win-btn close" type="button" onclick="closeRoblox(event)" title="Закрыть">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="roblox-client" id="roblox-client">
+                    <div class="roblox-topbar-ghost" title="Иконка меню Roblox">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5.164 0L.16 18.928L18.836 24L23.84 5.072L5.164 0Zm8.618 14.371l-4.294-1.135l1.135-4.294l4.294 1.135l-1.135 4.294Z"/>
+                      </svg>
+                    </div>
+
+                    <!-- Слой оверлея поверх окна Roblox -->
+                    <div id="overlay-layer" class="overlay-layer">
+                      <!-- ChatIconBtn (42x42, QPainter) -->
+                      <button id="ov-icon-btn" class="ov-chat-icon-btn" type="button" onclick="toggleChatOpen()" title="Открыть / скрыть чат">
+                        <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+                          <circle class="btn-bg" cx="21" cy="21" r="21" />
+                          <rect x="10.92" y="11.76" width="20.16" height="15.96" rx="3.78" fill="rgba(255,255,255,0.94)" />
+                          <polygon points="14.95,27.22 19.79,27.22 14.15,31.5" fill="rgba(255,255,255,0.94)" />
+                          <circle cx="16.36" cy="19.74" r="1.39" fill="#1c1e24" />
+                          <circle cx="21" cy="19.74" r="1.39" fill="#1c1e24" />
+                          <circle cx="25.64" cy="19.74" r="1.39" fill="#1c1e24" />
+                        </svg>
+                      </button>
+
+                      <!-- ChatWin -->
+                      <div id="ov-chat-win" class="ov-chat-win">
+                        <div class="ov-backdrop"></div>
+                        <div id="ov-box" class="ov-box"></div>
+                        <input id="ov-inp" class="ov-inp" type="text" autocomplete="off" placeholder="To chat click here or press / key" />
+                      </div>
+
+                      <!-- CommandPopup (всплывает с анимацией при вводе /) -->
+                      <div id="ov-cmd-popup" class="ov-cmd-popup"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Контекстное меню трея (QMenu из overlay.py) -->
+                <div id="tray-menu" class="tray-menu">
+                  <button class="tray-item" type="button" onclick="trayToggleEnabled()">
+                    <span id="tm-toggle-label">Выключить чат</span>
+                  </button>
+                  <button class="tray-item" type="button" onclick="trayOpenSettings()">
+                    <span id="tm-settings-label">Сменить ник, цвет или ключ</span>
+                  </button>
+                  <div class="tray-sep"></div>
+
+                  <div class="tray-item tray-sub-trigger" id="tm-lang-wrap">
+                    <span id="tm-lang-title">Язык</span>
+                    <span>▸</span>
+                    <div class="tray-submenu">
+                      <button class="tray-item" type="button" onclick="setOverlayLang('ru')">
+                        <span>Русский</span>
+                        <span id="tm-lang-ru-chk">✓</span>
+                      </button>
+                      <button class="tray-item" type="button" onclick="setOverlayLang('en')">
+                        <span>English</span>
+                        <span id="tm-lang-en-chk"></span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="tray-item tray-sub-trigger" id="tm-pos-wrap">
+                    <span id="tm-pos-title">Позиция чата</span>
+                    <span>▸</span>
+                    <div class="tray-submenu">
+                      <button class="tray-item" type="button" onclick="setBtnPosition('left')">
+                        <span id="tm-pos-left-lbl">Левее</span>
+                        <span id="tm-pos-left-chk"></span>
+                      </button>
+                      <button class="tray-item" type="button" onclick="setBtnPosition('right')">
+                        <span id="tm-pos-right-lbl">Правее</span>
+                        <span id="tm-pos-right-chk">✓</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="tray-sep"></div>
+                  <button class="tray-item" type="button" onclick="trayQuit()">
+                    <span id="tm-quit-label">Выход</span>
+                  </button>
+                </div>
+
+                <!-- SettingsDialog на рабочем столе -->
+                <div id="ov-settings-backdrop" class="ov-modal-backdrop">
+                  <div class="ov-modal-win">
+                    <div class="ov-dlg-bar">
+                      <span id="dlg-st-title">OverlayChat — Настройки</span>
+                      <button class="win-btn" type="button" onclick="closeSettingsDlg()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"/></svg>
+                      </button>
+                    </div>
+                    <div class="ov-dlg-body">
+                      <div class="ov-form-row">
+                        <label id="lbl-nick" for="st-nick">Ник:</label>
+                        <input id="st-nick" class="ov-form-input" type="text" placeholder="user" />
+                      </div>
+                      <div class="ov-form-row">
+                        <label id="lbl-color" for="st-color-sel">Цвет ника:</label>
+                        <div class="ov-color-wrap">
+                          <select id="st-color-sel" class="ov-form-select" onchange="onPresetColorChange()">
+                            <option value="#FD2943">Красный (Bright red)</option>
+                            <option value="#01A2FF" selected>Синий (Bright blue)</option>
+                            <option value="#02B857">Зелёный (Earth green)</option>
+                            <option value="#6B327C">Фиолетовый (Bright violet)</option>
+                            <option value="#DA8541">Оранжевый (Bright orange)</option>
+                            <option value="#F5CD30">Жёлтый (Bright yellow)</option>
+                            <option value="#E8BAC8">Розовый (Light reddish violet)</option>
+                            <option value="#D7C59A">Бежевый (Brick yellow)</option>
+                            <option value="CUSTOM">Свой цвет (из палитры)...</option>
+                          </select>
+                          <input id="st-color-pick" class="ov-color-picker" type="color" value="#01A2FF" oninput="onCustomColorInput()" />
+                        </div>
+                      </div>
+                      <div class="ov-form-row">
+                        <label for="st-key">KEY:</label>
+                        <input id="st-key" class="ov-form-input" type="text" placeholder="sb_publishable_..." />
+                      </div>
+                      <div class="ov-form-row">
+                        <label for="st-url">URL:</label>
+                        <input id="st-url" class="ov-form-input" type="text" placeholder="https://xxxx.supabase.co" />
+                      </div>
+
+                      <button id="btn-help-link" type="button" class="ov-help-link" onclick="openHelpDlg()">Как сделать свой URL и KEY</button>
+
+                      <div class="ov-dlg-actions">
+                        <button id="st-disconnect-btn" class="ov-dlg-btn" type="button" onclick="disconnectSupabase()" style="display:none;">Отключить</button>
+                        <button id="st-cancel-btn" class="ov-dlg-btn" type="button" onclick="closeSettingsDlg()">Отмена</button>
+                        <button id="st-save-btn" class="ov-dlg-btn primary" type="button" onclick="saveSettingsDlg()">Сохранить</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- HelpDialog на рабочем столе -->
+                <div id="ov-help-backdrop" class="ov-modal-backdrop" style="z-index: 75;">
+                  <div class="ov-modal-win" style="max-width: 500px;">
+                    <div class="ov-dlg-bar">
+                      <span id="dlg-help-title">Как сделать свой URL и KEY</span>
+                      <button class="win-btn" type="button" onclick="closeHelpDlg()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"/></svg>
+                      </button>
+                    </div>
+                    <div class="ov-dlg-body">
+                      <div class="ov-help-text" id="ov-help-text"></div>
+                      <div class="ov-dlg-actions" style="justify-content: space-between;">
+                        <a id="help-site-btn" class="ov-dlg-btn" href="https://supabase.com" target="_blank" rel="noopener noreferrer">Перейти на сайт</a>
+                        <button id="help-ok-btn" class="ov-dlg-btn primary" type="button" onclick="closeHelpDlg()">Понятно</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Панель задач и трей -->
+              <div class="taskbar">
+                <div class="taskbar-left">
+                  <div class="tb-start" title="Пуск">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
+                    </svg>
+                  </div>
+
+                  <button id="tb-roblox" class="tb-app active" type="button" onclick="onTaskbarRobloxClick()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M5.164 0L.16 18.928L18.836 24L23.84 5.072L5.164 0Zm8.618 14.371l-4.294-1.135l1.135-4.294l4.294 1.135l-1.135 4.294Z"/>
+                    </svg>
+                    <span>Roblox</span>
+                  </button>
+
+                  <span class="tb-hint" id="tb-hint">Нажми / чтобы писать • Кликни по иконке в трее справа →</span>
+                </div>
+
+                <div class="tray-area">
+                  <div class="tray-pill" id="conn-pill">
+                    <span class="tray-dot" id="conn-dot"></span>
+                    <span id="conn-label">Локально</span>
+                  </div>
+
+                  <!-- Иконка OverlayChat в системном трее -->
+                  <button id="tray-icon-btn" class="tray-icon-btn" type="button" onclick="toggleTrayMenu(event)" title="OverlayChat (трей)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                  </button>
+
+                  <div class="tray-clock" id="tray-clock">
+                    <div id="clock-time">22:00</div>
+                    <div id="clock-date" style="color: var(--gray-400); font-size: 10px;">28.12</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="features-stack">
+          <div class="feature-row slide-fade">
+            <div class="feature-widget">
+              <div class="widget-box">
+                <div class="widget-bar"></div>
+                <div class="widget-row">
+                  <span>Окно игры</span>
+                  <span style="color: var(--text);">Roblox (WinAPI hooks)</span>
+                </div>
+                <div class="widget-row">
+                  <span>Позиция кнопки</span>
+                  <span style="color: var(--text);">x: 66 / 120, y: 13 (DPI scale)</span>
+                </div>
+              </div>
+            </div>
+            <div class="feature-text">
+              <h2>Привязка к окну</h2>
+              <p>Следует за окном Roblox через события WinAPI и подстраивается под размер, масштаб и DPI экрана.</p>
+            </div>
+          </div>
+
+          <div class="feature-row reverse slide-fade">
+            <div class="feature-widget">
+              <div class="widget-box">
+                <div style="border-bottom: 1px solid; padding-bottom: 6px; width: fit-content;" class="accent-border">Команды и фокус</div>
+                <div class="widget-row">
+                  <span>Быстрый вызов</span>
+                  <span class="kbd">/</span>
+                </div>
+                <div class="widget-row">
+                  <span>Автоскрытие поля / истории</span>
+                  <span style="color: var(--text);">3.5 с / 30 с</span>
+                </div>
+              </div>
+            </div>
+            <div class="feature-text">
+              <h2>Быстрый вызов по /</h2>
+              <p>Открытие чата прямо из игры по клавише <span class="kbd">/</span>, подсказки команд и плавное автоскрытие при бездействии.</p>
+            </div>
+          </div>
+
+          <div class="feature-row slide-fade">
+            <div class="feature-widget">
+              <div class="widget-box">
+                <div class="widget-table-head">
+                  <span>Цвета Roblox</span>
+                  <span>Hex</span>
+                </div>
+                <div class="widget-table-line">
+                  <span><span class="swatch-dot" style="background:#01A2FF;"></span>Bright blue</span>
+                  <span>#01A2FF</span>
+                </div>
+                <div class="widget-table-line">
+                  <span><span class="swatch-dot" style="background:#FD2943;"></span>Bright red</span>
+                  <span>#FD2943</span>
+                </div>
+                <div class="widget-table-line">
+                  <span><span class="swatch-dot" style="background:#02B857;"></span>Earth green</span>
+                  <span>#02B857</span>
+                </div>
+              </div>
+            </div>
+            <div class="feature-text">
+              <h2>Шифрование и Supabase</h2>
+              <p>Сообщения шифруются ключом на основе ваших URL и KEY (SHA-256 + HMAC) и передаются через Broadcast-канал <span class="kbd">OverlayChat_global_v1</span>.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Раздел 2: Скачать -->
+    <div id="page-dl" class="page">
+      <div class="main-inner">
+        <div class="content-col" style="padding-bottom: 16px;">
+          <section class="hero">
+            <h1>Скачать <span class="accent-text">OverlayChat</span></h1>
+            <p>Выберите версию релиза для загрузки сборки с GitHub.</p>
+          </section>
+        </div>
+
+        <div class="dl-card">
+          <div class="dl-top">
+            <h2>Файлы релиза</h2>
+            <div class="ver-select-wrap">
+              <label for="ver-select">Версия:</label>
+              <select id="ver-select" class="ver-select" onchange="renderFiles()">
                 <option>Загрузка...</option>
               </select>
             </div>
           </div>
 
-          <div id="files-list" style="color: var(--muted); font-size: 0.95rem;">
+          <div id="files-list" style="color: var(--gray-400); font-size: 0.94rem;">
             Получаем список файлов с GitHub...
+          </div>
+
+          <div class="dl-footer-note">
+            Все релизы также доступны на <a href="https://github.com/serezanet2/OverlayChat/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
           </div>
         </div>
       </div>
-    </main>
-
-    <footer>
-      Лицензия GPL-3.0 • <a href="https://github.com/serezanet2/OverlayChat" target="_blank" rel="noopener noreferrer">serezanet2/OverlayChat</a>
-    </footer>
+    </div>
   </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <div class="brand" onclick="openPage('home')">
+          <div class="brand-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <span>OverlayChat</span>
+        </div>
+        <p>Оверлей-чат для Roblox. Лицензия GPL-3.0.</p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <div class="footer-col-title">Разделы</div>
+          <button onclick="openPage('home')">Главная</button>
+          <button onclick="openPage('dl')">Скачать</button>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Проект</div>
+          <a href="https://github.com/serezanet2/OverlayChat" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/serezanet2/OverlayChat/releases" target="_blank" rel="noopener noreferrer">Релизы</a>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <script>
     const REPO = 'serezanet2/OverlayChat';
     const REPO_URL = `https://github.com/${REPO}`;
     const API_URL = `https://api.github.com/repos/${REPO}/releases`;
+    const GLOBAL_TOPIC = 'realtime:OverlayChat_global_v1';
+    const STORAGE_KEY = 'overlaychat_web_settings_v1';
     let releases = [];
 
-    function openPage(name) {
-      document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-      document.getElementById('page-' + name).classList.add('active');
-      document.getElementById('nav-' + name).classList.add('active');
+    const INSTRUCTION_RU = `Как получить свой URL и KEY для OverlayChat
+
+Чтобы чат заработал, нужно создать бесплатную базу данных на сайте Supabase. Это займёт пару минут. Делайте всё строго по пунктам:
+
+Пункт 1. Регистрация и создание проекта
+
+1. Перейдите на сайт supabase.com.
+2. Нажмите зелёную кнопку Start your project и зарегистрируйтесь любым удобным способом (если аккаунт уже есть — просто войдите).
+3. Нажмите кнопку + New organization.
+4. Введите любое название (например, свой ник) и нажмите Create organization.
+5. Подождите 10–30 секунд, пока загрузится следующая форма.
+6. На строчке Database password придумайте и введите любой надёжный пароль в поле Type in a strong password (запоминать его не обязательно).
+7. Нажмите зелёную кнопку Create new project и дождитесь создания проекта (около 1–2 минут).
+
+Пункт 2. Проверяем Realtime
+
+1. На боковой панели слева нажмите на иконку Realtime (или перейдите в Project Settings → Realtime).
+2. Убедитесь, что переключатель Realtime включён (Enable Realtime). В новых проектах он включён по умолчанию.
+3. Дополнительных таблиц и SQL-запросов создавать не нужно — чат работает через Broadcast-каналы.
+
+Пункт 3. Получаем KEY
+
+1. В самом низу левой боковой панели нажмите на Project Settings (иконка шестерёнки).
+2. В появившемся меню слева выберите API Keys.
+3. Найдите блок Publishable key и скопируйте ключ (он начинается с sb_publishable_...), нажав на кнопку копирования справа от поля.
+
+Пункт 4. Получаем URL и запускаем чат
+
+1. Снова откройте Project Settings (шестерёнка в левом нижнем углу).
+2. В меню слева нажмите Data API.
+3. Скопируйте ссылку под заголовком API URL с помощью кнопки справа (хвост /rest/v1/ в конце можно не удалять — программа обрежет его автоматически).
+4. Вернитесь в окно настроек OverlayChat, вставьте скопированные значения в поля URL и KEY и нажмите Сохранить.`;
+
+    const INSTRUCTION_EN = `How to get your URL and KEY for OverlayChat
+
+For the chat to work, you need to create a free database project on Supabase. It takes a couple of minutes. Follow these steps carefully:
+
+Step 1. Sign up and create a project
+
+1. Go to supabase.com.
+2. Click the green Start your project button and sign up in any convenient way (or just sign in if you already have an account).
+3. Click + New organization.
+4. Enter any name (for example, your nickname) and click Create organization.
+5. Wait 10–30 seconds for the next form to load.
+6. On the Database password line, enter any strong password in Type in a strong password (you don't need to memorize it).
+7. Click the green Create new project button and wait for the project to be created (about 1–2 minutes).
+
+Step 2. Check Realtime
+
+1. On the left sidebar, click the Realtime icon (or go to Project Settings → Realtime).
+2. Make sure the Enable Realtime toggle is turned on. In new projects it is enabled by default.
+3. No extra tables or SQL queries are required — the chat works via Broadcast channels.
+
+Step 3. Get your KEY
+
+1. At the bottom of the left sidebar, click Project Settings (gear icon).
+2. In the left menu, select API Keys.
+3. Find the Publishable key section and copy the key (it starts with sb_publishable_...) using the copy button on the right.
+
+Step 4. Get your URL and start the chat
+
+1. Open Project Settings again (gear icon in the bottom-left corner).
+2. In the left menu, click Data API.
+3. Copy the link under API URL using the button on the right (no need to remove /rest/v1/ at the end — the app trims it automatically).
+4. Return to the OverlayChat Settings window, paste the copied values into the URL and KEY fields, and click Save.`;
+
+    /* --- Анимации сайта: scroll slide-fade + акцент --- */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.slide-fade').forEach(el => observer.observe(el));
+
+    const CATPPUCCIN_ACCENTS = ['#cba6f7', '#89b4fa', '#94e2d5', '#a6e3a1', '#fab387', '#f38ba8'];
+    let accentIndex = 0;
+    let accentTimer = null;
+
+    function toggleAccentCycle() {
+      if (accentTimer) {
+        clearInterval(accentTimer);
+        accentTimer = null;
+        document.documentElement.style.setProperty('--accent', '#cba6f7');
+        return;
+      }
+      accentIndex = (accentIndex + 1) % CATPPUCCIN_ACCENTS.length;
+      document.documentElement.style.setProperty('--accent', CATPPUCCIN_ACCENTS[accentIndex]);
+      accentTimer = setInterval(() => {
+        accentIndex = (accentIndex + 1) % CATPPUCCIN_ACCENTS.length;
+        document.documentElement.style.setProperty('--accent', CATPPUCCIN_ACCENTS[accentIndex]);
+      }, 2200);
     }
 
+    let currentPage = 'home';
+    function openPage(name) {
+      if (name === currentPage) return;
+      const pager = document.getElementById('pager');
+      const oldEl = document.getElementById('page-' + currentPage);
+      const newEl = document.getElementById('page-' + name);
+
+      pager.classList.toggle('backwards', name === 'home');
+
+      document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+      document.getElementById('nav-' + name).classList.add('active');
+
+      oldEl.classList.remove('pager-enter', 'pager-leave');
+      newEl.classList.remove('pager-enter', 'pager-leave');
+
+      oldEl.classList.add('pager-leave');
+      newEl.classList.add('active', 'pager-enter');
+
+      setTimeout(() => {
+        oldEl.classList.remove('active', 'pager-leave');
+        newEl.classList.remove('pager-enter');
+      }, 320);
+
+      currentPage = name;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* --- Утилиты и криптография 1-в-1 с network.py --- */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function safeColor(hex) {
+      return /^#[0-9a-fA-F]{6}$/.test(String(hex || '')) ? hex : '#01A2FF';
+    }
+
+    function normalizeUrl(url) {
+      if (!url) return '';
+      let u = String(url).trim().replace(/^["'\s]+|["'\s]+$/g, '');
+      if (!u) return '';
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      const m = u.match(/^(https?:\/\/[^/]+?\.co)(?=\/|$)/i);
+      if (m) return m[1];
+      const m2 = u.match(/^(https?:\/\/[^/]+)(\/.*)?$/i);
+      if (m2) return m2[1];
+      return u;
+    }
+
+    function shortenUrlDisplay(fullUrl) {
+      let u = fullUrl.trim();
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      try {
+        let host = new URL(u).host;
+        if (host.startsWith('www.')) host = host.slice(4);
+        return host || fullUrl;
+      } catch (_) {
+        return fullUrl;
+      }
+    }
+
+    function linkifyText(text) {
+      const re = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+      let out = '';
+      let last = 0;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        const full = m[0];
+        const href = /^https?:\/\//i.test(full) ? full : 'https://' + full;
+        const disp = shortenUrlDisplay(href);
+        out += `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(disp)}</a>`;
+        last = re.lastIndex;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    function concatBytes(...arrays) {
+      const total = arrays.reduce((acc, a) => acc + a.length, 0);
+      const res = new Uint8Array(total);
+      let off = 0;
+      for (const a of arrays) {
+        res.set(a, off);
+        off += a.length;
+      }
+      return res;
+    }
+
+    function bytesToBase64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveKeyBytes(url, key) {
+      const raw = new TextEncoder().encode(`OverlayChat::${normalizeUrl(url)}::${key}`);
+      const hash = await crypto.subtle.digest('SHA-256', raw);
+      return new Uint8Array(hash);
+    }
+
+    async function keystream(keyBytes, nonce, length) {
+      const out = new Uint8Array(length);
+      let offset = 0;
+      let counter = 0;
+      while (offset < length) {
+        const ctr = new Uint8Array(4);
+        new DataView(ctr.buffer).setUint32(0, counter, false);
+        const blockIn = concatBytes(keyBytes, nonce, ctr);
+        const block = new Uint8Array(await crypto.subtle.digest('SHA-256', blockIn));
+        const take = Math.min(block.length, length - offset);
+        out.set(block.subarray(0, take), offset);
+        offset += take;
+        counter++;
+      }
+      return out;
+    }
+
+    async function hmacSha256(keyBytes, data) {
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+      );
+      return new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, data));
+    }
+
+    async function encryptPayload(obj, keyBytes) {
+      const raw = new TextEncoder().encode(JSON.stringify(obj));
+      const nonce = crypto.getRandomValues(new Uint8Array(12));
+      const ks = await keystream(keyBytes, nonce, raw.length);
+      const ct = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) ct[i] = raw[i] ^ ks[i];
+      const mac = await hmacSha256(keyBytes, concatBytes(nonce, ct));
+      return bytesToBase64(concatBytes(nonce, ct, mac));
+    }
+
+    async function decryptPayload(b64, keyBytes) {
+      try {
+        const blob = base64ToBytes(b64);
+        if (blob.length < 44) return null;
+        const nonce = blob.subarray(0, 12);
+        const ct = blob.subarray(12, blob.length - 32);
+        const mac = blob.subarray(blob.length - 32);
+        const exp = await hmacSha256(keyBytes, concatBytes(nonce, ct));
+        let diff = 0;
+        for (let i = 0; i < 32; i++) diff |= (mac[i] ^ exp[i]);
+        if (diff !== 0) return null;
+        const ks = await keystream(keyBytes, nonce, ct.length);
+        const raw = new Uint8Array(ct.length);
+        for (let i = 0; i < ct.length; i++) raw[i] = ct[i] ^ ks[i];
+        return JSON.parse(new TextDecoder().decode(raw));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    /* --- Состояние рабочего стола, Roblox и OverlayChat --- */
+    const COMMANDS = ['/clear', '/help'];
+    const state = {
+      nick: 'user',
+      color: '#01A2FF',
+      url: '',
+      key: '',
+      lang: 'ru',
+      keyBytes: null,
+      running: true,
+      enabled: true,
+      open: true,
+      btnMode: 'right',
+      robloxState: 'normal', // 'normal' | 'minimized' | 'closed'
+      robloxMaximized: false,
+      robloxFocused: true,
+      hovered: false,
+      focused: false,
+      cmdItems: [],
+      cmdSelected: 0,
+      ws: null,
+      hbTimer: null,
+      refCounter: 1,
+      seenMap: new Map(),
+      tHideInput: null,
+      tHideMsgs: null
+    };
+
+    const elDesktop = document.getElementById('desktop-screen');
+    const elRobloxWin = document.getElementById('roblox-win');
+    const elRobloxBar = document.getElementById('roblox-titlebar');
+    const elTbRoblox = document.getElementById('tb-roblox');
+    const elOverlayLayer = document.getElementById('overlay-layer');
+    const elIconBtn = document.getElementById('ov-icon-btn');
+    const elChatWin = document.getElementById('ov-chat-win');
+    const elBox = document.getElementById('ov-box');
+    const elInp = document.getElementById('ov-inp');
+    const elCmdPopup = document.getElementById('ov-cmd-popup');
+    const elTrayBtn = document.getElementById('tray-icon-btn');
+    const elTrayMenu = document.getElementById('tray-menu');
+    const elSettings = document.getElementById('ov-settings-backdrop');
+    const elHelp = document.getElementById('ov-help-backdrop');
+
+    function tr(ru, en) {
+      return state.lang === 'en' ? en : ru;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      document.getElementById('clock-time').textContent = `${hh}:${mm}`;
+      document.getElementById('clock-date').textContent = `${dd}.${mo}`;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function loadSavedSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.nick) state.nick = String(d.nick);
+        if (d.color) state.color = safeColor(d.color);
+        if (d.url) state.url = normalizeUrl(d.url);
+        if (d.key) state.key = String(d.key).trim();
+        if (d.lang === 'en' || d.lang === 'ru') state.lang = d.lang;
+        if (d.btnMode === 'left' || d.btnMode === 'right') state.btnMode = d.btnMode;
+      } catch (_) {}
+    }
+
+    function saveLocalSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          nick: state.nick,
+          color: state.color,
+          url: state.url,
+          key: state.key,
+          lang: state.lang,
+          btnMode: state.btnMode
+        }));
+      } catch (_) {}
+    }
+
+    function retranslateUI() {
+      document.getElementById('tm-toggle-label').textContent = state.enabled
+        ? tr('Выключить чат', 'Disable chat')
+        : tr('Включить чат', 'Enable chat');
+      document.getElementById('tm-settings-label').textContent =
+        tr('Сменить ник, цвет или ключ', 'Change nick, color or key');
+      document.getElementById('tm-lang-title').textContent = tr('Язык', 'Language');
+      document.getElementById('tm-pos-title').textContent = tr('Позиция чата', 'Chat position');
+      document.getElementById('tm-pos-left-lbl').textContent = tr('Левее', 'Left');
+      document.getElementById('tm-pos-right-lbl').textContent = tr('Правее', 'Right');
+      document.getElementById('tm-quit-label').textContent = tr('Выход', 'Exit');
+
+      document.getElementById('tm-lang-ru-chk').textContent = state.lang === 'ru' ? '✓' : '';
+      document.getElementById('tm-lang-en-chk').textContent = state.lang === 'en' ? '✓' : '';
+      document.getElementById('tm-pos-left-chk').textContent = state.btnMode === 'left' ? '✓' : '';
+      document.getElementById('tm-pos-right-chk').textContent = state.btnMode === 'right' ? '✓' : '';
+
+      document.getElementById('dlg-st-title').textContent = tr('OverlayChat — Настройки', 'OverlayChat — Settings');
+      document.getElementById('lbl-nick').textContent = tr('Ник:', 'Nickname:');
+      document.getElementById('lbl-color').textContent = tr('Цвет ника:', 'Nickname color:');
+      document.getElementById('btn-help-link').textContent = tr('Как сделать свой URL и KEY', 'How to get your URL and KEY');
+      document.getElementById('st-disconnect-btn').textContent = tr('Отключить', 'Disconnect');
+      document.getElementById('st-cancel-btn').textContent = tr('Отмена', 'Cancel');
+      document.getElementById('st-save-btn').textContent = tr('Сохранить', 'Save');
+
+      document.getElementById('dlg-help-title').textContent = tr('Как сделать свой URL и KEY', 'How to get your URL and KEY');
+      document.getElementById('ov-help-text').textContent = state.lang === 'en' ? INSTRUCTION_EN : INSTRUCTION_RU;
+      document.getElementById('help-site-btn').textContent = tr('Перейти на сайт', 'Open website');
+      document.getElementById('help-ok-btn').textContent = tr('Понятно', 'Got it');
+
+      updateTaskbarHint();
+    }
+
+    function updateTaskbarHint() {
+      const hint = document.getElementById('tb-hint');
+      if (!state.running) {
+        hint.textContent = tr('OverlayChat закрыт — запусти с ярлыка на рабочем столе', 'OverlayChat closed — launch from desktop icon');
+      } else if (state.robloxState !== 'normal' || !state.robloxFocused) {
+        hint.textContent = tr('Окно Roblox не в фокусе (оверлей скрыт) — кликни по Roblox', 'Roblox unfocused (overlay hidden) — click Roblox');
+      } else {
+        hint.textContent = tr('Нажми / чтобы писать • Кликни по иконке в трее справа →', 'Press / to type • Click tray icon on the right →');
+      }
+    }
+
+    /* Управление окнами рабочего стола */
+    function updateOverlayVisibility() {
+      const visible =
+        state.running &&
+        state.enabled &&
+        state.robloxState === 'normal' &&
+        state.robloxFocused;
+
+      elOverlayLayer.classList.toggle('hidden-by-focus', !visible);
+      if (!visible) {
+        hideCmdPopup();
+      }
+      updateTaskbarHint();
+    }
+
+    function focusRoblox() {
+      if (state.robloxState === 'closed') return;
+      state.robloxState = 'normal';
+      state.robloxFocused = true;
+      elRobloxWin.classList.remove('minimized', 'closed');
+      elRobloxWin.classList.add('focused');
+      elTbRoblox.classList.remove('hidden-app');
+      elTbRoblox.classList.add('active');
+      updateOverlayVisibility();
+    }
+
+    function unfocusRoblox() {
+      state.robloxFocused = false;
+      elRobloxWin.classList.remove('focused');
+      elTbRoblox.classList.remove('active');
+      updateOverlayVisibility();
+    }
+
+    function openOrFocusRoblox() {
+      state.robloxState = 'normal';
+      focusRoblox();
+    }
+
+    function minimizeRoblox(e) {
+      e.stopPropagation();
+      state.robloxState = 'minimized';
+      state.robloxFocused = false;
+      elRobloxWin.classList.add('minimized');
+      elRobloxWin.classList.remove('focused');
+      elTbRoblox.classList.remove('active');
+      updateOverlayVisibility();
+    }
+
+    function toggleMaximizeRoblox(e) {
+      e.stopPropagation();
+      state.robloxMaximized = !state.robloxMaximized;
+      elRobloxWin.classList.toggle('maximized', state.robloxMaximized);
+      focusRoblox();
+    }
+
+    function closeRoblox(e) {
+      e.stopPropagation();
+      state.robloxState = 'closed';
+      state.robloxFocused = false;
+      elRobloxWin.classList.add('closed');
+      elRobloxWin.classList.remove('focused');
+      elTbRoblox.classList.add('hidden-app');
+      elTbRoblox.classList.remove('active');
+      updateOverlayVisibility();
+    }
+
+    function onTaskbarRobloxClick() {
+      if (state.robloxState === 'minimized' || !state.robloxFocused) {
+        focusRoblox();
+      } else {
+        minimizeRoblox({ stopPropagation: () => {} });
+      }
+    }
+
+    /* Перетаскивание окна Roblox по рабочему столу */
+    let dragState = null;
+    elRobloxBar.addEventListener('mousedown', e => {
+      if (e.target.closest('button') || state.robloxMaximized) return;
+      focusRoblox();
+      const winRect = elRobloxWin.getBoundingClientRect();
+      const deskRect = elDesktop.getBoundingClientRect();
+      dragState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        origLeft: winRect.left - deskRect.left,
+        origTop: winRect.top - deskRect.top,
+        maxLeft: deskRect.width - winRect.width,
+        maxTop: deskRect.height - 40
+      };
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (!dragState) return;
+      const nx = Math.max(-dragState.origLeft + 10, Math.min(dragState.maxLeft + 40, dragState.origLeft + (e.clientX - dragState.startX)));
+      const ny = Math.max(0, Math.min(dragState.maxTop, dragState.origTop + (e.clientY - dragState.startY)));
+      elRobloxWin.style.left = nx + 'px';
+      elRobloxWin.style.top = ny + 'px';
+    });
+
+    document.addEventListener('mouseup', () => {
+      dragState = null;
+    });
+
+    elRobloxWin.addEventListener('mousedown', () => {
+      if (!state.robloxFocused) focusRoblox();
+    });
+
+    elDesktop.addEventListener('mousedown', e => {
+      if (e.target === elDesktop) {
+        unfocusRoblox();
+      }
+      if (!e.target.closest('#tray-menu') && !e.target.closest('#tray-icon-btn')) {
+        closeTrayMenu();
+      }
+    });
+
+    /* Системный трей и меню трея */
+    function toggleTrayMenu(e) {
+      e.stopPropagation();
+      const willOpen = !elTrayMenu.classList.contains('open');
+      elTrayMenu.classList.toggle('open', willOpen);
+      elTrayBtn.classList.toggle('menu-open', willOpen);
+    }
+
+    function closeTrayMenu() {
+      elTrayMenu.classList.remove('open');
+      elTrayBtn.classList.remove('menu-open');
+    }
+
+    function trayToggleEnabled() {
+      state.enabled = !state.enabled;
+      closeTrayMenu();
+      retranslateUI();
+      updateOverlayVisibility();
+    }
+
+    function trayOpenSettings() {
+      closeTrayMenu();
+      openSettingsDlg();
+    }
+
+    function setOverlayLang(lang) {
+      state.lang = lang === 'en' ? 'en' : 'ru';
+      saveLocalSettings();
+      retranslateUI();
+      closeTrayMenu();
+    }
+
+    function setBtnPosition(mode) {
+      state.btnMode = mode === 'left' ? 'left' : 'right';
+      elIconBtn.style.left = state.btnMode === 'left' ? '66px' : '120px';
+      saveLocalSettings();
+      retranslateUI();
+      closeTrayMenu();
+    }
+
+    function trayQuit() {
+      state.running = false;
+      closeTrayMenu();
+      elTrayBtn.classList.add('stopped');
+      disconnectSupabase(true);
+      setConnStatus('', tr('Выключен', 'Stopped'));
+      updateOverlayVisibility();
+    }
+
+    function launchOverlayFromDesktop() {
+      if (!state.running) {
+        state.running = true;
+        state.enabled = true;
+        elTrayBtn.classList.remove('stopped');
+        if (state.url && state.key) {
+          connectSupabase(state.url, state.key);
+        } else {
+          setConnStatus('', tr('Локально', 'Local'));
+        }
+        retranslateUI();
+        updateOverlayVisibility();
+      } else {
+        openSettingsDlg();
+      }
+    }
+
+    /* --- Логика сообщений ChatWin --- */
+    function appendSystem(text, color = '#8a8f98') {
+      const div = document.createElement('div');
+      div.className = 'ov-msg ov-msg-sys';
+      div.style.color = color;
+      div.textContent = text;
+      elBox.appendChild(div);
+      elBox.scrollTop = elBox.scrollHeight;
+      wakeMsgs();
+    }
+
+    function appendMsg(mid, nick, text, color = '#01A2FF') {
+      let dispNick = nick;
+      if (mid) {
+        const prev = state.seenMap.get(mid);
+        if (prev) {
+          if (prev.u === nick && prev.t === text && prev.c === color) return;
+          dispNick = nick + ' ⚠';
+        }
+        state.seenMap.set(mid, { u: nick, t: text, c: color });
+        if (state.seenMap.size > 500) {
+          const first = state.seenMap.keys().next().value;
+          state.seenMap.delete(first);
+        }
+      }
+
+      const div = document.createElement('div');
+      div.className = 'ov-msg';
+      div.innerHTML = `<span style="color:${safeColor(color)};font-weight:700;">${escapeHtml(dispNick)}</span>: <span style="color:#fff;">${linkifyText(text)}</span>`;
+      elBox.appendChild(div);
+      elBox.scrollTop = elBox.scrollHeight;
+      wakeMsgs();
+    }
+
+    function wakeAllInstant() {
+      clearTimeout(state.tHideInput);
+      clearTimeout(state.tHideMsgs);
+      elChatWin.classList.add('instant');
+      elChatWin.classList.remove('faded-input', 'faded-msgs');
+      void elChatWin.offsetWidth;
+      elChatWin.classList.remove('instant');
+    }
+
+    function wakeSmooth() {
+      clearTimeout(state.tHideInput);
+      clearTimeout(state.tHideMsgs);
+      elChatWin.classList.remove('faded-input', 'faded-msgs');
+    }
+
+    function wakeMsgs() {
+      elChatWin.classList.remove('faded-msgs');
+      scheduleAutoHide();
+    }
+
+    function scheduleAutoHide() {
+      if (state.focused || state.hovered) return;
+      clearTimeout(state.tHideInput);
+      clearTimeout(state.tHideMsgs);
+      state.tHideInput = setTimeout(() => {
+        if (!state.focused && !state.hovered) {
+          elChatWin.classList.add('faded-input');
+        }
+      }, 3500);
+      state.tHideMsgs = setTimeout(() => {
+        if (!state.focused && !state.hovered) {
+          elChatWin.classList.add('faded-msgs');
+        }
+      }, 30000);
+    }
+
+    function toggleChatOpen() {
+      if (!state.running || !state.enabled) return;
+      state.open = !state.open;
+      elChatWin.classList.toggle('closed', !state.open);
+      if (!state.open) {
+        hideCmdPopup();
+      } else {
+        wakeAllInstant();
+        scheduleAutoHide();
+      }
+    }
+
+    /* --- CommandPopup: плавная анимация появления и скейла строк --- */
+    function sameCmdItems(a, b) {
+      return a.length === b.length && a.every((v, i) => v === b[i]);
+    }
+
+    function updateCmdSelectionDOM() {
+      const rows = elCmdPopup.querySelectorAll('.ov-cmd-row');
+      rows.forEach((row, idx) => {
+        row.classList.toggle('selected', idx === state.cmdSelected);
+      });
+    }
+
+    function showCmdPopup(items) {
+      if (!items.length) {
+        hideCmdPopup();
+        return;
+      }
+      const wasVisible = elCmdPopup.classList.contains('visible');
+      if (!sameCmdItems(items, state.cmdItems)) {
+        state.cmdItems = [...items];
+        state.cmdSelected = 0;
+        elCmdPopup.innerHTML = state.cmdItems.map((cmd, idx) =>
+          `<div class="ov-cmd-row ${idx === state.cmdSelected ? 'selected' : ''}" data-idx="${idx}">${escapeHtml(cmd)}</div>`
+        ).join('');
+
+        elCmdPopup.querySelectorAll('.ov-cmd-row').forEach(row => {
+          row.addEventListener('mouseenter', () => {
+            const idx = Number(row.dataset.idx);
+            if (idx !== state.cmdSelected) {
+              state.cmdSelected = idx;
+              updateCmdSelectionDOM();
+            }
+          });
+          row.addEventListener('mousedown', e => {
+            e.preventDefault();
+            applyPopupChoice(state.cmdItems[Number(row.dataset.idx)]);
+          });
+        });
+      }
+
+      if (!wasVisible) {
+        elCmdPopup.classList.remove('visible');
+        void elCmdPopup.offsetWidth;
+        requestAnimationFrame(() => elCmdPopup.classList.add('visible'));
+      }
+    }
+
+    function updateCmdPopup() {
+      const t = elInp.value;
+      if (!state.focused || !t.startsWith('/') || t.includes(' ') || elSettings.classList.contains('open')) {
+        hideCmdPopup();
+        return;
+      }
+      const items = COMMANDS.filter(c => c.startsWith(t.toLowerCase()));
+      showCmdPopup(items);
+    }
+
+    function hideCmdPopup() {
+      state.cmdItems = [];
+      elCmdPopup.classList.remove('visible');
+    }
+
+    function applyPopupChoice(val) {
+      elInp.value = val;
+      elInp.focus();
+      hideCmdPopup();
+    }
+
+    function handleCommand(t) {
+      const low = t.trim().toLowerCase();
+      if (low === '/clear') {
+        elBox.innerHTML = '';
+        state.seenMap.clear();
+        return true;
+      }
+      if (low === '/help') {
+        appendSystem(tr('Доступные команды:', 'Available commands:'));
+        COMMANDS.forEach(c => appendSystem('  ' + c, '#9ad1ff'));
+        return true;
+      }
+      return false;
+    }
+
+    async function sendCurrentInput() {
+      const t = elInp.value.trim();
+      elInp.value = '';
+      hideCmdPopup();
+      if (!t) return;
+      if (t.startsWith('/') && handleCommand(t)) return;
+
+      const mid = crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : (Date.now().toString(16) + Math.random().toString(16).slice(2));
+      appendMsg(mid, state.nick, t, state.color);
+      await sendSupabaseEncrypted(mid, state.nick, t, state.color);
+    }
+
+    elChatWin.addEventListener('mouseenter', () => {
+      state.hovered = true;
+      if (!state.focused) wakeSmooth();
+    });
+
+    elChatWin.addEventListener('mouseleave', () => {
+      state.hovered = false;
+      if (!state.focused) scheduleAutoHide();
+    });
+
+    elInp.addEventListener('focus', () => {
+      state.focused = true;
+      wakeAllInstant();
+      updateCmdPopup();
+    });
+
+    elInp.addEventListener('blur', () => {
+      state.focused = false;
+      hideCmdPopup();
+      scheduleAutoHide();
+    });
+
+    elInp.addEventListener('input', () => {
+      wakeSmooth();
+      updateCmdPopup();
+    });
+
+    elInp.addEventListener('keydown', e => {
+      if (elCmdPopup.classList.contains('visible') && state.cmdItems.length) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          state.cmdSelected = (state.cmdSelected + 1) % state.cmdItems.length;
+          updateCmdSelectionDOM();
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          state.cmdSelected = (state.cmdSelected - 1 + state.cmdItems.length) % state.cmdItems.length;
+          updateCmdSelectionDOM();
+          return;
+        }
+        if (e.key === 'Tab' || e.key === 'Enter') {
+          e.preventDefault();
+          applyPopupChoice(state.cmdItems[state.cmdSelected]);
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          hideCmdPopup();
+          return;
+        }
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendCurrentInput();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (currentPage !== 'home') return;
+      if (!state.running || !state.enabled || state.robloxState !== 'normal' || !state.robloxFocused) return;
+      if (elSettings.classList.contains('open') || elHelp.classList.contains('open')) return;
+
+      e.preventDefault();
+      state.open = true;
+      elChatWin.classList.remove('closed');
+      wakeAllInstant();
+      elInp.focus();
+    });
+
+    /* --- Supabase Realtime WebSocket (протокол network.py) --- */
+    function setConnStatus(mode, text) {
+      document.getElementById('conn-dot').className = 'tray-dot' + (mode ? ' ' + mode : '');
+      document.getElementById('conn-label').textContent = text;
+    }
+
+    function disconnectSupabase(silent = false) {
+      clearInterval(state.hbTimer);
+      state.hbTimer = null;
+      if (state.ws) {
+        try { state.ws.close(); } catch (_) {}
+        state.ws = null;
+      }
+      if (!silent) {
+        state.url = '';
+        state.key = '';
+        state.keyBytes = null;
+        saveLocalSettings();
+        setConnStatus('', tr('Локально', 'Local'));
+        appendSystem(tr('Отключено от Supabase. Включён локальный режим.', 'Disconnected from Supabase. Local mode enabled.'));
+        closeSettingsDlg();
+      }
+    }
+
+    async function connectSupabase(url, key) {
+      disconnectSupabase(true);
+      const cleanUrl = normalizeUrl(url);
+      if (!cleanUrl || !key) {
+        setConnStatus('', tr('Локально', 'Local'));
+        return;
+      }
+
+      if (!window.crypto || !crypto.subtle) {
+        setConnStatus('err', 'HTTPS required');
+        appendSystem('WebCrypto недоступен по небезопасному HTTP.', '#f38ba8');
+        return;
+      }
+
+      state.keyBytes = await deriveKeyBytes(cleanUrl, key);
+      const host = cleanUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      const wsUrl = `wss://${host}/realtime/v1/websocket?apikey=${encodeURIComponent(key)}&vsn=1.0.0`;
+
+      setConnStatus('', tr('Подключение...', 'Connecting...'));
+
+      try {
+        const ws = new WebSocket(wsUrl);
+        state.ws = ws;
+
+        ws.onopen = () => {
+          ws.send(JSON.stringify({
+            topic: GLOBAL_TOPIC,
+            event: 'phx_join',
+            payload: { config: { broadcast: { ack: false, self: false } } },
+            ref: String(state.refCounter++)
+          }));
+
+          state.hbTimer = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({
+                topic: 'phoenix',
+                event: 'heartbeat',
+                payload: {},
+                ref: String(state.refCounter++)
+              }));
+            }
+          }, 25000);
+        };
+
+        ws.onmessage = async ev => {
+          try {
+            const m = JSON.parse(ev.data);
+            if (m.event === 'phx_reply' && m.topic === GLOBAL_TOPIC) {
+              if (m.payload?.status === 'ok') {
+                setConnStatus('live', 'Supabase');
+                appendSystem(tr('Подключено к OverlayChat (E2E Supabase Realtime).', 'Connected to OverlayChat (E2E Supabase Realtime).'), '#a6e3a1');
+              } else {
+                setConnStatus('err', tr('Ошибка', 'Error'));
+                appendSystem(tr('Не удалось подключиться к каналу Supabase.', 'Failed to join Supabase channel.'), '#f38ba8');
+              }
+            } else if (m.event === 'broadcast') {
+              const content = m.payload?.payload?.content || '';
+              if (content && state.keyBytes) {
+                const d = await decryptPayload(content, state.keyBytes);
+                if (d && d.user !== state.nick) {
+                  appendMsg(d.id || '', d.user || '?', d.text || '', d.color || '#01A2FF');
+                }
+              }
+            }
+          } catch (_) {}
+        };
+
+        ws.onerror = () => setConnStatus('err', tr('Ошибка WS', 'WS Error'));
+
+        ws.onclose = () => {
+          clearInterval(state.hbTimer);
+          state.hbTimer = null;
+          if (state.ws === ws) {
+            state.ws = null;
+            if (state.url && state.key && state.running) {
+              setConnStatus('err', tr('Отключено', 'Disconnected'));
+            }
+          }
+        };
+      } catch (_) {
+        setConnStatus('err', tr('Неверный URL', 'Invalid URL'));
+      }
+    }
+
+    async function sendSupabaseEncrypted(mid, user, text, color) {
+      if (!state.ws || state.ws.readyState !== WebSocket.OPEN || !state.keyBytes) return;
+      const enc = await encryptPayload({ id: mid, user, text, color }, state.keyBytes);
+      state.ws.send(JSON.stringify({
+        topic: GLOBAL_TOPIC,
+        event: 'broadcast',
+        payload: {
+          type: 'broadcast',
+          event: 'msg',
+          payload: { content: enc }
+        },
+        ref: String(state.refCounter++)
+      }));
+    }
+
+    /* --- SettingsDialog & HelpDialog --- */
+    function openSettingsDlg() {
+      document.getElementById('st-nick').value = state.nick;
+      document.getElementById('st-url').value = state.url;
+      document.getElementById('st-key').value = state.key;
+
+      const sel = document.getElementById('st-color-sel');
+      const pick = document.getElementById('st-color-pick');
+      const cur = safeColor(state.color).toUpperCase();
+      let matched = false;
+      for (const opt of sel.options) {
+        if (opt.value !== 'CUSTOM' && opt.value.toUpperCase() === cur) {
+          sel.value = opt.value;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) sel.value = 'CUSTOM';
+      pick.value = cur;
+
+      document.getElementById('st-disconnect-btn').style.display = (state.url && state.key) ? 'inline-block' : 'none';
+      elSettings.classList.add('open');
+      hideCmdPopup();
+      setTimeout(() => document.getElementById('st-nick').focus(), 50);
+    }
+
+    function closeSettingsDlg() {
+      elSettings.classList.remove('open');
+    }
+
+    function openHelpDlg() {
+      elHelp.classList.add('open');
+    }
+
+    function closeHelpDlg() {
+      elHelp.classList.remove('open');
+    }
+
+    function onPresetColorChange() {
+      const val = document.getElementById('st-color-sel').value;
+      if (val !== 'CUSTOM') {
+        document.getElementById('st-color-pick').value = val;
+      }
+    }
+
+    function onCustomColorInput() {
+      document.getElementById('st-color-sel').value = 'CUSTOM';
+    }
+
+    async function saveSettingsDlg() {
+      const nick = document.getElementById('st-nick').value.trim() || 'user';
+      const color = safeColor(document.getElementById('st-color-pick').value);
+      const url = normalizeUrl(document.getElementById('st-url').value);
+      const key = document.getElementById('st-key').value.trim();
+
+      const credsChanged = url !== state.url || key !== state.key;
+      state.nick = nick;
+      state.color = color;
+      state.url = url;
+      state.key = key;
+      saveLocalSettings();
+      closeSettingsDlg();
+
+      if (url && key) {
+        if (credsChanged) {
+          elBox.innerHTML = '';
+          state.seenMap.clear();
+        }
+        if (credsChanged || !state.ws) {
+          await connectSupabase(url, key);
+        }
+      } else {
+        disconnectSupabase(true);
+        state.keyBytes = null;
+        setConnStatus('', tr('Локально', 'Local'));
+      }
+    }
+
+    /* Инициализация рабочего стола */
+    loadSavedSettings();
+    elIconBtn.style.left = state.btnMode === 'left' ? '66px' : '120px';
+    retranslateUI();
+    updateOverlayVisibility();
+
+    appendSystem('OverlayChat готов. Нажми / и попробуй команды (/help) или открой трей справа внизу.');
+    appendMsg('demo-1', 'serezanet2', 'Окно Roblox можно таскать, сворачивать и расфокусировать', '#01A2FF');
+    appendMsg('demo-2', 'Player', 'Через иконку в трее открываются настройки, язык и позиция кнопки', '#02B857');
+    if (state.url && state.key) {
+      connectSupabase(state.url, state.key);
+    }
+
+    /* --- GitHub Releases --- */
     function detectOS(filename) {
       const n = filename.toLowerCase();
       if (n.endsWith('.apk') || n.includes('android')) return 'Android';
       if (n.includes('linux') || n.endsWith('.appimage') || n.endsWith('.deb')) return 'Linux';
       if (n.includes('arm')) return 'Windows ARM';
       return 'Windows';
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
     }
 
     function renderFiles() {
@@ -272,10 +2911,10 @@
         return `
           <div class="file-item">
             <div class="file-info">
-              <div><b>${escapeHtml(os)}</b> — ${escapeHtml(file.name)}</div>
+              <div class="file-title">${escapeHtml(os)} — ${escapeHtml(file.name)}</div>
               <div class="file-meta">${mb} МБ • Скачиваний: ${Number(file.download_count)}</div>
             </div>
-            <a class="btn btn-sm" href="${escapeHtml(file.browser_download_url)}">Скачать</a>
+            <a class="btn-dl-sm" href="${escapeHtml(file.browser_download_url)}">Скачать</a>
           </div>
         `;
       }).join('');
@@ -303,9 +2942,9 @@
         ).join('');
 
         renderFiles();
-      } catch (e) {
+      } catch (_) {
         select.innerHTML = '<option>Ошибка</option>';
-        box.innerHTML = `Не удалось загрузить релизы. <a href="${REPO_URL}/releases" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Открыть на GitHub</a>`;
+        box.innerHTML = `Не удалось загрузить релизы. <a href="${REPO_URL}/releases" target="_blank" rel="noopener noreferrer" style="color: var(--text-soft); text-decoration: underline;">Открыть на GitHub</a>`;
       }
     }
 
